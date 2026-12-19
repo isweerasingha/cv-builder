@@ -24,9 +24,82 @@ a{color:inherit}
 :focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
 [hidden]{display:none!important}
 
-/* ---------- Toolbar ---------- */
-.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
-  padding:12px 16px;background:#fff;border-bottom:1px solid #d3d6dc}
+/* ---------- App layout ---------- */
+.bar{position:sticky;top:0;z-index:6;display:flex;gap:10px;align-items:center;height:60px;padding:0 20px;background:#fff;border-bottom:1px solid #d3d6dc}
+.brand{color:#17191e;font-size:16px;margin-right:12px}
+.grow{flex:1}
+.seg{display:flex;background:#e9ebef;border-radius:9px;padding:3px}
+.seg button{border:0;background:none;border-radius:7px;padding:7px 14px;font-weight:600;color:#4a505b}
+.seg button[aria-pressed=true]{background:#fff;color:#17191e;box-shadow:0 1px 3px #0003}
+.seg.full button{flex:1}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;user-select:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:calc(100% + 6px);width:210px;padding:6px;background:#fff;border:1px solid #d3d6dc;border-radius:10px;box-shadow:0 10px 30px #0003}
+.menu>div button{display:block;width:100%;padding:9px 12px;border:0;border-radius:7px;background:none;text-align:left;font-weight:600;color:#17191e}
+.menu>div button:hover{background:#f1f3f6}
+.menu small{display:block;font-weight:400;color:#59606c;font-size:12.5px}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.panel{position:sticky;top:60px;height:calc(100vh - 60px);display:flex;flex-direction:column;background:#fff;border-right:1px solid #d3d6dc;color:#33373f}
+.tabs{display:flex;border-bottom:1px solid #d3d6dc;padding:0 10px}
+.tabs button{flex:1;border:0;border-bottom:3px solid transparent;background:none;padding:13px 4px 10px;font-weight:600;color:#59606c}
+.tabs button[aria-pressed=true]{color:#17191e;border-color:#1b5fa8}
+.pane{flex:1;overflow:auto;padding:4px 18px 24px}
+.pane h2{font-size:14px;color:#17191e;margin:18px 0 8px}
+.note{font-size:12.5px;color:#59606c;margin:8px 0 0}
+.full{width:100%}
+.stage{min-width:0;padding:0 20px}
+.swatches{display:flex;flex-wrap:wrap;gap:9px}
+.swatches button{padding:0;color:#fff;font-size:11px;font-weight:700;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c3c8d0}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px #1b5fa8}
+.own{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px}
+.own input{width:48px;height:32px;padding:2px;border:1px solid #c3c8d0;border-radius:6px;background:#fff}
+#plain{margin-top:20px}
+/* section list */
+.scol{margin:16px 0 4px;font-size:12.5px;font-weight:600;color:#59606c}
+.srow{display:flex;align-items:center;gap:2px;border-top:2px solid transparent;border-bottom:2px solid transparent;border-radius:6px}
+.srow:hover{background:#f5f6f8}
+.srow label,.drow label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:8px 0;font-weight:600;color:#17191e;cursor:pointer}
+.srow input,.drow input{width:17px;height:17px;accent-color:#1b5fa8;flex:none}
+.srow button{border:0;background:none;width:30px;height:32px;border-radius:6px;color:#4a505b;font-size:15px;flex:none}
+.srow button:hover:enabled{background:#e3e6eb}
+.srow button:disabled{opacity:.25;cursor:default}
+.srow .grip{cursor:grab;touch-action:none;font-size:17px}
+.srow.dragging{opacity:.4}
+.srow.before{border-top-color:#1b5fa8}
+.srow.after{border-bottom-color:#1b5fa8}
+.scol.after{box-shadow:0 2px 0 #1b5fa8}
+.drow{display:flex;gap:12px}
+.drow label{font-weight:400;font-size:13.5px;padding:6px 0}
+.drow label.it{flex:none;font-size:12.5px;color:#4a505b}
+.drow label:has(:disabled){opacity:.45}
+/* photo popup */
+.crop{width:240px;height:240px;margin:16px auto;border-radius:50%;overflow:hidden;background:#e9ebef;cursor:move;touch-action:none}
+.crop img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.slide{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;padding:5px 0}
+.slide input{width:100%;accent-color:#1b5fa8}
+
+/* small windows and tablets: the panel becomes a bar at the bottom */
+@media screen and (max-width:1119px){
+  .app{display:block}
+  body{padding-bottom:58px}
+  .panel{position:fixed;inset:auto 0 0;z-index:6;height:auto;flex-direction:column-reverse;border:0;border-top:1px solid #d3d6dc;box-shadow:0 -6px 20px #0000001f}
+  .tabs{border:0;padding:0 8px env(safe-area-inset-bottom)}
+  .tabs button{min-height:56px;padding:0;border:0}
+  .panel[data-open] .tabs button[aria-pressed=true]{box-shadow:inset 0 3px #1b5fa8}
+  .panel:not([data-open]) .tabs button[aria-pressed=true]{color:#59606c}
+  .panel:not([data-open]) .pane{display:none}
+  .pane{flex:none;max-height:52vh;border-bottom:1px solid #e3e6eb;width:min(560px,100%);margin:0 auto}
+  .toast{bottom:72px!important}
+}
+@media screen and (max-width:560px){
+  .brand{display:none}
+  .bar{padding:0 10px;gap:6px}
+  .bar .btn{padding:8px 10px}
+  .seg button{padding:7px 9px}
+  .bar{font-size:13px}
+}
+
 .btn{border:1px solid #c3c8d0;background:#fff;color:#17191e;border-radius:8px;padding:8px 16px;font-weight:600;min-height:40px}
 .btn:hover{background:#f1f3f6}
 .btn.primary{background:#17191e;border-color:#17191e;color:#fff}
@@ -34,7 +107,7 @@ a{color:inherit}
 .btn.quiet{border-color:transparent;color:#59606c}
 
 /* ---------- Sheet ---------- */
-.sheet{color:var(--text);font-family:var(--font);width:210mm;max-width:100%;min-height:297mm;margin:28px auto 48px;background:#fff;box-shadow:0 4px 24px #1a20301f;overflow-wrap:anywhere}
+.sheet{font-variant-numeric:lining-nums;color:var(--text);font-family:var(--font);width:210mm;max-width:100%;min-height:297mm;margin:28px auto 48px;background:#fff;box-shadow:0 4px 24px #1a20301f;overflow-wrap:anywhere}
 .head{display:flex;align-items:center;gap:28px;padding:26px 44px}
 .head .who{flex:1;min-width:0}
 h1{font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
@@ -80,7 +153,6 @@ dd{color:var(--ink);font-weight:600;font-size:13.5px}
 .photo .pick:hover .cap,.photo .pick:focus-visible .cap,.photo .pick.drag .cap{opacity:1}
 .photo .pick.empty{border-style:dashed}
 .photo .pick.empty .cap{position:static;display:block;text-align:center;background:none;color:inherit;opacity:1;font-size:13px;padding:0 16px}
-.photo .del{position:absolute;right:2px;top:2px;width:30px;height:30px;border-radius:50%;border:1px solid #c3c8d0;background:#fff;color:#17191e;font-size:17px;line-height:1}
 
 /* ---------- Normal theme ---------- */
 .sheet[data-layout="classic"]{
@@ -139,10 +211,10 @@ dd{color:var(--ink);font-weight:600;font-size:13.5px}
 [data-theme="executive"] h2{border-bottom-color:var(--accent);font-size:17px}
 
 /* ---------- Sidebar ---------- */
-.sheet[data-theme="sidebar"]{--accent:#27476e;--font:"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.sheet[data-theme="sidebar"]{--brand:#27476e;--accent:#27476e;--font:"Segoe UI","Helvetica Neue",Arial,sans-serif}
 [data-theme="sidebar"] .head{border:0;padding-bottom:4px}
 [data-theme="sidebar"] .body{grid-template-columns:246px minmax(0,1fr);gap:30px}
-[data-theme="sidebar"] .body>div+div{order:-1;background:#27476e;color:#eef3fa;border:0;border-radius:10px;padding:20px;
+[data-theme="sidebar"] .body>div+div{order:-1;background:var(--brand);color:#eef3fa;border:0;border-radius:10px;padding:20px;
   --ink:#fff;--text:#eef3fa;--muted:#cfdbea;--accent:#fff;--line:#ffffff4d}
 
 /* ---------- Studio ---------- */
@@ -156,19 +228,22 @@ dd{color:var(--ink);font-weight:600;font-size:13.5px}
 [data-theme="studio"] .body{grid-template-columns:minmax(0,1fr) 240px;gap:30px}
 
 /* ---------- Tech Navy ---------- */
-.sheet[data-theme="technavy"]{--accent:#1b5fa8;--tint:#eef3f9;--font:Arial,"Helvetica Neue",sans-serif}
-[data-theme="technavy"] .head{background:#0f2744;border:0;padding:26px 44px;color:#e6edf6}
+.sheet[data-theme="technavy"]{--brand:#0f2744;--accent:#1b5fa8;--tint:#eef3f9;--font:Arial,"Helvetica Neue",sans-serif}
+[data-theme="technavy"] .head{background:var(--brand);border:0;padding:26px 44px;color:#e6edf6}
 [data-theme="technavy"] .head h1{color:#fff}
 [data-theme="technavy"] .head .title{color:#8ecbff}
 [data-theme="technavy"] .head .ico svg{stroke:#8ecbff}
 [data-theme="technavy"] .photo .pick{border-color:#8ecbff}
+[data-theme="technavy"][data-tinted] .head .title{color:#fff}
+[data-theme="technavy"][data-tinted] .head .ico svg{stroke:#fff}
+[data-theme="technavy"][data-tinted] .photo .pick{border-color:#fff}
 [data-theme="technavy"] .body{padding-top:22px}
 [data-theme="technavy"] .cols{grid-template-columns:212px minmax(0,1fr)}
 [data-theme="technavy"] .cols>div+div{order:-1}
 
 /* ---------- Simple IT: plain black and white text ---------- */
 .sheet[data-theme="simple"]{line-height:1.4;--ink:#111;--text:#222;--muted:#444;--line:#bbb;--accent:#111;--font:Arial,"Helvetica Neue",sans-serif}
-[data-theme="simple"] .head{margin:0 44px;padding:26px 0 16px;border:0;border-bottom:2px solid #111}
+[data-theme="simple"] .head{margin:0 44px;padding:26px 0 16px;border:0;border-bottom:2px solid var(--accent)}
 [data-theme="simple"] .title{font-family:inherit;font-size:16px}
 [data-theme="simple"] .body{padding-top:16px}
 [data-theme="simple"] h2{border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:7px}
@@ -203,6 +278,22 @@ dialog .x:hover{background:#f1f3f6}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* ---------- Text size, moved sections, cover letter ---------- */
+.sheet>.head,.sheet>.body{zoom:var(--scale,1)}
+.sheet .photo{zoom:calc(1/var(--scale,1))}
+.side .skillrow{grid-template-columns:minmax(0,1fr)!important;gap:2px!important}
+[data-layout="tech"] .side .skills{padding:12px 14px;margin-top:0}
+.side .row{flex-wrap:wrap;gap:0 10px}
+.side .period{max-width:none}
+.sheet .body.one,.sheet .cols.one{grid-template-columns:minmax(0,1fr)}
+.sheet .letter{display:block;padding:30px 44px;font-size:14.5px;line-height:1.6;color:var(--text)}
+.letter .to{margin:18px 0}
+.letter .re{font-weight:700;color:var(--ink);margin:18px 0}
+.letter p{margin:0 0 13px;break-inside:avoid}
+.letter .sign{margin-top:34px;font-weight:700;color:var(--ink)}
+.letter .para{display:flex;gap:6px;align-items:flex-start}
+.letter .para .f{flex:1}
+
 /* ---------- Edit mode ---------- */
 .btn[aria-pressed=true]{background:#1b5fa8;border-color:#1b5fa8;color:#fff}
 .f{display:inline-block;min-width:34px;max-width:100%;padding:0 3px;border-radius:3px;outline:1px dashed color-mix(in srgb,currentColor 45%,transparent);white-space:pre-wrap;cursor:text}
@@ -224,16 +315,6 @@ dialog .x:hover{background:#f1f3f6}
 .dots button.on{background:var(--accent)}
 .f-date{font:inherit;color:inherit;background:none;border:1px dashed currentColor;border-radius:3px;max-width:100%}
 .toast button{margin-left:14px;border:0;background:none;color:#9ccbff;font-weight:700;text-decoration:underline}
-#secDlg{max-height:calc(100vh - 40px)}
-#secList{margin-top:14px}
-.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:7px 0;border-bottom:1px solid #e3e6eb}
-.sw.sub{padding-left:22px}
-.sw label{display:flex;align-items:center;gap:10px;color:#17191e;font-weight:600;cursor:pointer}
-.sw.sub label{font-weight:400}
-.sw label.it{font-size:13px;color:#4a505b}
-.sw label:has(:disabled){opacity:.45}
-.sw input{width:18px;height:18px;accent-color:#1b5fa8;flex:none}
-.sw small{color:#59606c;font-weight:400}
 
 /* ---------- Theme chooser ---------- */
 #themeDlg{width:min(940px,calc(100vw - 32px));height:min(760px,calc(100vh - 40px))}
@@ -251,21 +332,22 @@ dialog .x:hover{background:#f1f3f6}
 .card:hover .thumb{box-shadow:0 0 0 2px #7a828f}
 .card[aria-pressed=true] .thumb{box-shadow:0 0 0 3px #1b5fa8}
 .thumb .sheet{width:794px;max-width:none;margin:0;box-shadow:none;transform:scale(.2595);transform-origin:0 0;pointer-events:none}
-.thumb :is(.hint,.del,.cap){display:none!important}
+.thumb :is(.hint,.cap){display:none!important}
 
 /* ---------- PDF / print ---------- */
 @page{size:A4;margin:13mm 0}
 @page:first{margin-top:0}
 @media print{
+  .app{display:block}
+  .stage{padding:0}
   body{background:#fff}
-  .bar,.toast,dialog,.hint,.photo .del,.photo .cap,.photo:has(.empty){display:none!important}
+  .bar,.panel,.toast,dialog,.hint,.photo .cap,.photo:has(.empty){display:none!important}
   .sheet{width:100%;min-height:0;margin:0;box-shadow:none}
   .sheet .body{padding-bottom:0!important}
 }
 </style>
 <style id="mobileCss" media="screen and (max-width:760px)">
-  .bar{gap:6px;padding:8px}
-  .bar .btn{padding:6px 10px;font-size:13px}
+  .stage{padding:0}
   #sheet{margin:0;min-height:0;box-shadow:none}
   #sheet .head{flex-direction:column-reverse;align-items:flex-start;padding:26px 20px;gap:18px}
   #sheet[data-layout="classic"]:not([data-theme="studio"]) .head,#sheet[data-theme="simple"] .head{margin:0 20px;padding:26px 0 20px}
@@ -285,17 +367,78 @@ dialog .x:hover{background:#f1f3f6}
 </head>
 <body>
 
-<div class="bar">
-  <button class="btn" id="openThemes" aria-haspopup="dialog">Theme: <span id="themeName"></span> ▾</button>
+<header class="bar">
+  <strong class="brand">CV Builder</strong>
+  <div class="seg" role="group" aria-label="Document">
+    <button id="docCv" type="button">CV</button>
+    <button id="docLetter" type="button">Cover letter</button>
+  </div>
+  <span class="grow"></span>
   <button class="btn" id="edit" aria-pressed="false">Edit</button>
-  <button class="btn" id="openSections" aria-haspopup="dialog">Sections</button>
-  <button class="btn" id="openUpload">Upload JSON</button>
-  <button class="btn" id="saveJson">Save JSON</button>
-  <button class="btn primary" id="export">Export PDF</button>
-  <button class="btn quiet" id="reset">Reset</button>
+  <details class="menu" id="dlMenu">
+    <summary class="btn primary">Download ▾</summary>
+    <div>
+      <button id="export" type="button">PDF<small>Best for sending</small></button>
+      <button id="word" type="button">Word<small>Can be changed in Word</small></button>
+    </div>
+  </details>
+</header>
+
+<div class="app">
+  <aside class="panel" id="panel" aria-label="CV settings">
+    <div class="tabs">
+      <button type="button" data-tab="design">Design</button>
+      <button type="button" data-tab="sections">Sections</button>
+      <button type="button" data-tab="file">File</button>
+    </div>
+    <div class="pane" id="pane-design">
+      <h2>Theme</h2>
+      <button class="btn full" id="openThemes" aria-haspopup="dialog"><span id="themeName"></span> ▾</button>
+      <h2>Colour</h2>
+      <div class="swatches" id="swatches"></div>
+      <label class="own">Your own colour <input type="color" id="ownColor"></label>
+      <h2><label for="font">Font</label></h2>
+      <select class="btn full" id="font"></select>
+      <h2>Text size</h2>
+      <div class="seg full" id="sizes" role="group" aria-label="Text size"></div>
+      <p class="note">Large text may need a second page.</p>
+      <h2>Photo</h2>
+      <button class="btn full" id="photoBtn"></button>
+      <button class="btn quiet full" id="plain">Use the theme's own design</button>
+    </div>
+    <div class="pane" id="pane-sections">
+      <p class="note" id="secNote">Drag ⠿ or use the arrows to change the order. Untick a section to hide it.</p>
+      <div id="secList"></div>
+    </div>
+    <div class="pane" id="pane-file">
+      <h2>Keep your work</h2>
+      <button class="btn full" id="saveJson">Save JSON</button>
+      <p class="note">One file with your CV, letter, photo and design. Your work is also kept in this browser.</p>
+      <h2>Open a saved CV</h2>
+      <button class="btn full" id="openUpload">Upload JSON</button>
+      <p class="note">You can also download a sample file to fill in.</p>
+      <h2>Start again</h2>
+      <button class="btn full" id="reset">Reset</button>
+      <p class="note">Removes your details and shows the sample CV.</p>
+    </div>
+  </aside>
+  <main class="stage" id="stage"><div class="sheet" id="sheet"></div></main>
 </div>
 
-<main class="sheet" id="sheet"></main>
+<dialog id="photoDlg" aria-labelledby="photoT">
+  <button class="x" id="closePhoto" aria-label="Close">×</button>
+  <h2 id="photoT">Adjust photo</h2>
+  <p>Drag the photo to move it.</p>
+  <div class="crop" id="crop"></div>
+  <label class="slide">Zoom <input type="range" id="pZoom" min="1" max="3" step="0.02"></label>
+  <label class="slide">Left – right <input type="range" id="pX" min="0" max="100"></label>
+  <label class="slide">Up – down <input type="range" id="pY" min="0" max="100"></label>
+  <div class="choices">
+    <button class="btn primary" id="photoDone">Done</button>
+    <button class="btn" id="photoChange">Change photo</button>
+    <button class="btn quiet" id="photoRemove">Remove photo</button>
+  </div>
+</dialog>
 
 <dialog id="themeDlg" aria-labelledby="themeT">
   <button class="x" id="closeThemes" aria-label="Close">×</button>
@@ -304,13 +447,6 @@ dialog .x:hover{background:#f1f3f6}
     <div class="cards" id="cards"></div>
     <nav class="cats" id="cats" aria-label="Theme categories"></nav>
   </div>
-</dialog>
-
-<dialog id="secDlg" aria-labelledby="secT">
-  <button class="x" id="closeSections" aria-label="Close">×</button>
-  <h2 id="secT">Show or hide sections</h2>
-  <p>Hidden parts stay in your details but are left off the page and the PDF.</p>
-  <div id="secList"></div>
 </dialog>
 
 <dialog id="dlg" aria-labelledby="dlgT">
@@ -371,7 +507,21 @@ const SAMPLE = {
   languages: [{ name: "Sinhala", level: 4 }, { name: "English", level: 3 }],
   activities: ["Member of the school cricket team, 2014"],
   references: [{ name: "Referee name", title: "Manager", company: "Sample Company", address: "Colombo", phone: "011 000 0000", email: "referee@example.com" }],
-  declaration: "I hereby declare that the above details are true and accurate."
+  declaration: "I hereby declare that the above details are true and accurate.",
+  letter: {
+    date: "",
+    recipient: "Hiring Manager",
+    company: "[Company name]",
+    address: "",
+    subject: "Application for [job title]",
+    greeting: "Dear Hiring Manager,",
+    body: [
+      "I am writing to apply for the position of [job title] at [company name].",
+      "[Say in two or three sentences why your skills and experience suit this job.]",
+      "My CV is attached. I would welcome the chance to talk with you about this role. Thank you for your time."
+    ],
+    closing: "Yours sincerely,"
+  }
 };
 
 /* ================= THEMES =================
@@ -387,6 +537,25 @@ const THEMES = {
 };
 const isTheme = t => typeof t === "string" && Object.hasOwn(THEMES, t);
 const tech = () => THEMES[theme].cat === "IT jobs";
+
+/* ================= DESIGN CHOICES ================= */
+const COLORS = { Navy: "#1f3a5f", Blue: "#1b5fa8", Teal: "#0b6b6b", Green: "#1f5443", Burgundy: "#6b1f2e", Purple: "#4b2e7a", Charcoal: "#2f343c" };
+/* name: [web font list, font used in Word] */
+const FONTS = {
+  arial: ["Arial", 'Arial,"Helvetica Neue",sans-serif', "Arial"],
+  calibri: ["Calibri", 'Calibri,Carlito,"Segoe UI",Arial,sans-serif', "Calibri"],
+  verdana: ["Verdana", 'Verdana,Geneva,sans-serif', "Verdana"],
+  georgia: ["Georgia", 'Georgia,serif', "Georgia"],
+  times: ["Times New Roman", '"Times New Roman",Times,serif', "Times New Roman"]
+};
+const SIZES = { small: ["Small", .92], normal: ["Normal", 1], large: ["Large", 1.1] };
+const THEME_WORD = { normal: ["#1f3a5f","Arial"], executive: ["#6b1f2e","Palatino Linotype"], sidebar: ["#27476e","Arial"], studio: ["#1f5443","Trebuchet MS"],
+  it: ["#0b7285","Calibri"], technavy: ["#0f2744","Arial"], simple: ["#111111","Arial"] };
+/* Where each section starts out, for the two kinds of page */
+const PLACES = {
+  classic: { main: ["summary","experience","certifications","education","skills","activities","declaration"], side: ["personal","languages","qualities","references"] },
+  tech: { top: ["summary","skills"], main: ["experience","projects","certifications","activities","declaration"], side: ["education","languages","qualities","personal","references"] }
+};
 
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
@@ -432,6 +601,22 @@ function bullets(items, cls){
 
 /* ================= STATE ================= */
 let uploaded = null, photo = "", theme = "normal", cv;
+let doc = "cv";         /* "cv" or "letter" */
+let pos = { zoom: 1, x: 50, y: 25 };                    /* how the photo sits in its box */
+let design = { color: "", font: "", size: "normal" };   /* empty = the theme's own */
+const num = (v, lo, hi, def) => typeof v === "number" && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def;
+function setPos(p){ p = p || {}; pos = { zoom: num(p.zoom, 1, 3, 1), x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 25) }; }
+function setDesign(d){
+  d = d || {};
+  design = { color: /^#[0-9a-f]{6}$/i.test(d.color) ? readable(d.color) : "", font: Object.hasOwn(FONTS, String(d.font)) ? d.font : "", size: Object.hasOwn(SIZES, String(d.size)) ? d.size : "normal" };
+}
+/* Darken a colour until it can be read on white, and white can be read on it */
+function readable(hex){
+  let c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const light = () => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  while (1.05 / (light() + .05) < 4.6) c = c.map(v => Math.floor(v * .95));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
 let editing = false;   /* the Edit button is on */
 let drawEdit = false;  /* the page being drawn right now has editable text */
 let dirty = false;     /* edited since the last Save JSON */
@@ -447,7 +632,16 @@ function tidy(d){
     d[k].forEach(o => Object.keys(o).forEach(p => { if (Array.isArray(o[p])) o[p] = texts(o[p]); }));
     d[k] = d[k].filter(o => Object.entries(o).some(([p, v]) => p !== "level" && (Array.isArray(v) ? v.length : typeof v !== "boolean" && txt(v))));
   });
+  if (d.letter) d.letter.body = texts(list(d.letter.body));
   return d;
+}
+const letterOf = d => Object.assign({}, SAMPLE.letter, d.letter);
+/* Section order for this kind of page: the saved order, plus anything it does not mention */
+function placement(){
+  const kind = tech() ? "tech" : "classic", base = PLACES[kind], saved = (cv.layout || {})[kind] || {}, out = {}, seen = new Set(), all = Object.values(base).flat();
+  for (const c in base) out[c] = list(saved[c]).filter(k => all.includes(k) && !seen.has(k) && seen.add(k));
+  for (const c in base) base[c].forEach(k => { if (!seen.has(k)) out[c].push(k); });
+  return out;
 }
 /* Use a private copy of the details that is safe to change */
 function own(){
@@ -456,16 +650,18 @@ function own(){
   uploaded.experience.forEach(x => { x.details = list(x.details); x.tech = list(x.tech); });
   uploaded.projects.forEach(x => x.tech = list(x.tech));
   uploaded.skills.forEach(x => x.items = list(x.items));
+  uploaded.letter = structuredClone(letterOf(uploaded));
+  uploaded.letter.body = list(uploaded.letter.body);
 }
 const isHidden = k => list(cv.hidden).includes(k);
 try {
   localStorage.removeItem("cv-builder-v1"); /* older version of this page */
   const s = JSON.parse(localStorage.getItem(KEY));
-  if (s) { if (s.cv && !check(s.cv)) uploaded = s.cv; photo = s.photo || ""; dirty = !!s.dirty; theme = isTheme(s.theme) ? s.theme : "normal"; }
+  if (s) { if (s.cv && !check(s.cv)) uploaded = s.cv; photo = s.photo || ""; dirty = !!s.dirty; setPos(s.pos); setDesign(s.design); theme = isTheme(s.theme) ? s.theme : "normal"; }
 } catch (e) {}
 let warned = false;
 function save(){
-  try { localStorage.setItem(KEY, JSON.stringify({ cv: uploaded, photo, theme, dirty })); }
+  try { localStorage.setItem(KEY, JSON.stringify({ cv: uploaded, photo, pos, design, theme, dirty })); }
   catch (e) { if (!warned) { warned = true; toast("This browser could not keep your changes. Use Save JSON before closing."); } }
 }
 
@@ -480,10 +676,25 @@ function check(d){
     if (!Array.isArray(d[k])) bad.push(`"${k}" must be a list, written inside [ ].`);
     else if (OBJECT_LISTS.includes(k) && d[k].some(i => !i || typeof i !== "object" || Array.isArray(i))) bad.push(`Every item in "${k}" must be written inside { }.`);
   });
+  ["letter", "layout"].forEach(k => {
+    if (d[k] != null && (typeof d[k] !== "object" || Array.isArray(d[k]))) bad.push(`"${k}" must be written inside { }.`);
+  });
+  if (d.letter && d.letter.body != null && !Array.isArray(d.letter.body)) bad.push('The letter "body" must be a list, written inside [ ].');
   return bad.join("\n");
 }
 
 /* ================= CV SECTIONS ================= */
+function personalRows(){
+  const rows = list(cv.personal).filter(p => txt(p.value) && rowShown(p)).map(p => [txt(p.label), txt(p.value)]);
+  const m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(txt(cv.dateOfBirth));
+  if (isHidden("dateOfBirth")) ;
+  else if (m) {
+    const n = new Date(), [y, mo, d] = m.slice(1).map(Number);
+    const age = n.getFullYear() - y - ((n.getMonth() + 1) * 100 + n.getDate() < mo * 100 + d ? 1 : 0);
+    rows.push(["Date of birth", m[0].replace(/-/g, "/") + " (age " + age + ")"]);
+  } else if (txt(cv.dateOfBirth)) rows.push(["Date of birth", txt(cv.dateOfBirth)]);
+  return rows;
+}
 const S = {
   summary: () => section("Profile", txt(cv.summary) && el("p", "", txt(cv.summary)), "summary"),
   experience: () => section("Experience", list(cv.experience).map(x => el("div", "entry",
@@ -502,14 +713,7 @@ const S = {
   education: () => section("Education", list(cv.education).map(e => el("div", "entry",
     el("h3", "", txt(e.name)), el("div", "meta", join(e.school, e.year))))),
   personal: () => {
-    const rows = list(cv.personal).filter(p => txt(p.value) && rowShown(p)).map(p => [txt(p.label), txt(p.value)]);
-    const m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(txt(cv.dateOfBirth));
-    if (isHidden("dateOfBirth")) ;
-    else if (m) {
-      const n = new Date(), [y, mo, d] = m.slice(1).map(Number);
-      const age = n.getFullYear() - y - ((n.getMonth() + 1) * 100 + n.getDate() < mo * 100 + d ? 1 : 0);
-      rows.push(["Date of birth", m[0].replace(/-/g, "/") + " (age " + age + ")"]);
-    } else if (txt(cv.dateOfBirth)) rows.push(["Date of birth", txt(cv.dateOfBirth)]);
+    const rows = personalRows();
     return section("Personal details", rows.length && el("dl", "facts", rows.map(([a, b]) => el("div", "", el("dt", "", a), el("dd", "", b)))));
   },
   languages: () => section("Languages", list(cv.languages).map(l => {
@@ -527,6 +731,21 @@ const S = {
     txt(r.address) && withIcon("div", "address", txt(r.address), "meta")))),
   declaration: () => txt(cv.declaration) ? el("section", "declare", "“" + txt(cv.declaration) + "”") : null
 };
+const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+function letterBody(){
+  const L = letterOf(cv), line = (k, cls) => txt(L[k]) ? el("div", cls || "", txt(L[k])) : null;
+  return el("div", "body letter", el("div", "", el("div", "", txt(L.date) || today()),
+    el("div", "to", line("recipient"), line("company"), line("address")), el("div", "", line("greeting")), line("subject", "re"),
+    list(L.body).map(txt).filter(Boolean).map(p => el("p", "", p)), line("closing"), el("div", "sign", txt(cv.name))));
+}
+function letterEdit(){
+  const L = cv.letter, line = (k, label) => el("div", "", F(L, k, label));
+  return el("div", "body letter", el("div", "", line("date", "Date (today if left empty)"),
+    el("div", "to", line("recipient", "Who it is for"), line("company", "Company"), line("address", "Company address")),
+    line("greeting", "Greeting"), el("div", "re", F(L, "subject", "Subject")),
+    L.body.map((_, i) => el("p", "para", F(L.body, i, "Paragraph", true), del(L.body, i, "paragraph"))), addRow(L.body, "paragraph", () => ""),
+    el("div", "tools", line("closing", "Closing")), el("div", "sign", txt(cv.name))));
+}
 const rowShown = p => !p.hidden && !(tech() && p.hideInIT);
 
 /* ================= EDIT MODE =================
@@ -644,35 +863,39 @@ function editContact(){
 }
 const pick = names => names.filter(n => !isHidden(n)).map(n => (drawEdit ? E : S)[n]());
 
+function placePhoto(img){
+  const at = pos.x + "% " + pos.y + "%";
+  img.style.objectPosition = at; img.style.transformOrigin = at; img.style.transform = "scale(" + pos.zoom + ")";
+}
 function photoBox(){
   const b = el("button", "pick" + (photo ? "" : " empty"));
   b.type = "button"; b.id = "pick";
-  b.setAttribute("aria-label", photo ? "Change photo" : "Upload photo");
-  if (photo) { const i = el("img"); i.src = photo; i.alt = "Photo of " + txt(cv.name); b.append(i); }
-  b.append(el("span", "cap", photo ? "Change photo" : "Click or drop a photo"));
-  b.onclick = () => $("photoFile").click();
+  b.setAttribute("aria-label", photo ? "Adjust photo" : "Add photo");
+  if (photo) { const i = el("img"); i.src = photo; i.alt = "Photo of " + txt(cv.name); placePhoto(i); b.append(i); }
+  b.append(el("span", "cap", photo ? "Adjust photo" : "Click or drop a photo"));
+  b.onclick = openPhoto;
   dropTarget(b, setPhoto);
-  const wrap = el("div", "photo", b);
-  if (photo) {
-    const x = el("button", "del", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove photo");
-    x.onclick = () => { photo = ""; save(); render(); $("pick").focus(); };
-    wrap.append(x);
-  }
-  return wrap;
+  return el("div", "photo", b);
 }
 
 function render(){
   build($("sheet"), theme, editing);
   $("edit").textContent = editing ? "Done editing" : "Edit";
   $("edit").setAttribute("aria-pressed", editing);
-  document.title = (txt(cv.name) || "My") + (tech() ? " IT CV" : " CV");
-  $("themeName").textContent = THEMES[theme].name;
+  document.title = (txt(cv.name) || "My") + (doc === "letter" ? " Cover Letter" : tech() ? " IT CV" : " CV");
+  showPanel();
 }
 /* Draws the CV into a page element using the given theme */
 function build(sheet, id, edit = false){
   const keep = theme;
   theme = id; drawEdit = edit; choose();
   sheet.toggleAttribute("data-editing", edit);
+  sheet.toggleAttribute("data-tinted", !!design.color);
+  const look = (k, v) => v ? sheet.style.setProperty(k, v) : sheet.style.removeProperty(k);
+  look("--accent", design.color); look("--brand", design.color);
+  look("--tint", design.color && "color-mix(in srgb," + design.color + " 8%,white)");
+  look("--font", design.font && FONTS[design.font][1]); look("--mono", design.font && FONTS[design.font][1]);
+  look("--scale", SIZES[design.size][1]);
   sheet.dataset.theme = id;
   sheet.dataset.layout = tech() ? "tech" : "classic";
   const phones = phoneLinks(list(cv.phones));
@@ -687,13 +910,11 @@ function build(sheet, id, edit = false){
     el("div", "who", el("h1", "", edit ? F(cv, "name", "Your name") : txt(cv.name)),
       edit ? el("div", "title", F(cv, "title", "Job title")) : txt(cv.title) && el("div", "title", txt(cv.title)), el("ul", "contact", contact)),
     photoBox());
-  const body = tech()
-    ? el("div", "body", pick(["summary", "skills"]), el("div", "cols",
-        el("div", "", pick(["experience", "projects", "certifications", "activities", "declaration"])),
-        el("div", "", pick(["education", "languages", "qualities", "personal", "references"]))))
-    : el("div", "body",
-        el("div", "", pick(["summary", "experience", "certifications", "education", "skills", "activities", "declaration"])),
-        el("div", "", pick(["personal", "languages", "qualities", "references"])));
+  const P = placement(), main = pick(P.main).filter(Boolean), side = pick(P.side).filter(Boolean);
+  const cols = [main.length ? el("div", "", main) : null, side.length ? el("div", "side", side) : null];
+  const one = cols.includes(null) ? " one" : "";
+  const body = doc === "letter" ? (edit ? letterEdit() : letterBody())
+    : tech() ? el("div", "body", pick(P.top), el("div", "cols" + one, cols)) : el("div", "body" + one, cols);
   sheet.replaceChildren(head, body);
   theme = keep; drawEdit = false; choose();
 }
@@ -715,15 +936,47 @@ async function setPhoto(file){
   const url = URL.createObjectURL(file);
   try {
     const img = new Image(); img.src = url; await img.decode();
-    const side = Math.min(img.naturalWidth, img.naturalHeight), out = Math.min(side, 600);
-    const c = document.createElement("canvas"); c.width = c.height = out;
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, out, out);
-    /* keep the upper part of tall pictures, where the face usually is */
-    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 4, side, side, 0, 0, out, out);
-    photo = c.toDataURL("image/jpeg", .9); save(); render(); toast("Photo updated");
+    /* keep the whole picture, only smaller, so it can be moved and zoomed later */
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k) || 1; c.height = Math.round(img.naturalHeight * k) || 1;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    photo = c.toDataURL("image/jpeg", .88); setPos(); dirty = true; save(); render(); openPhoto();
   } catch (e) { toast("That file could not be opened as a picture. Try a JPG or PNG."); }
   finally { URL.revokeObjectURL(url); }
 }
+/* Photo popup: zoom and move */
+function openPhoto(){
+  if (!photo) return $("photoFile").click();
+  const i = el("img"); i.src = photo; i.alt = ""; $("crop").replaceChildren(i);
+  showPos();
+  if (!$("photoDlg").open) $("photoDlg").showModal();
+}
+function showPos(){
+  placePhoto($("crop").firstChild);
+  $("pZoom").value = pos.zoom; $("pX").value = pos.x; $("pY").value = pos.y;
+  const onPage = $("sheet").querySelector(".photo img"); if (onPage) placePhoto(onPage);
+}
+function movePhoto(p){ setPos({ ...pos, ...p }); dirty = true; showPos(); }
+$("pZoom").oninput = e => movePhoto({ zoom: +e.target.value });
+$("pX").oninput = e => movePhoto({ x: +e.target.value });
+$("pY").oninput = e => movePhoto({ y: +e.target.value });
+$("crop").onpointerdown = e => {
+  const box = $("crop"), img = box.firstChild, size = box.clientWidth;
+  const k = size / Math.min(img.naturalWidth, img.naturalHeight) * pos.zoom;
+  const extraX = img.naturalWidth * k - size, extraY = img.naturalHeight * k - size;
+  const start = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y };
+  box.setPointerCapture(e.pointerId);
+  box.onpointermove = m => movePhoto({
+    x: extraX > 1 ? start.px - (m.clientX - start.x) / extraX * 100 : pos.x,
+    y: extraY > 1 ? start.py - (m.clientY - start.y) / extraY * 100 : pos.y });
+  box.onpointerup = box.onpointercancel = () => { box.onpointermove = null; save(); };
+};
+$("photoDlg").onclose = () => save();
+$("photoDone").onclick = $("closePhoto").onclick = () => $("photoDlg").close();
+$("photoChange").onclick = () => $("photoFile").click();
+$("photoRemove").onclick = () => { $("photoDlg").close(); photo = ""; setPos(); dirty = true; save(); render(); };
+$("photoBtn").onclick = openPhoto;
 function showErr(m){ $("err").textContent = m; $("err").hidden = !m; }
 async function loadJson(file){
   let d;
@@ -732,17 +985,20 @@ async function loadJson(file){
   const problem = check(d);
   if (problem) return showErr(problem);
   if (dirty && !confirm("Replace the CV on this page? Edits you have not kept with Save JSON will be lost.")) return;
-  const { photo: pic, ...details } = d;
-  if (pic === "" || /^data:image\/(png|jpeg|webp);base64,[\w+\/=]+$/.test(typeof pic === "string" ? pic : " ")) photo = pic;
+  const { photo: pic, photoPosition, design: look, ...details } = d;
+  if (pic === "" || /^data:image\/(png|jpeg|webp);base64,[\w+\/=]+$/.test(typeof pic === "string" ? pic : " ")) { photo = pic; setPos(photoPosition); }
+  if (look) setDesign(look);
   uploaded = details; editing = false; dirty = false;
   if (isTheme(d.theme)) theme = d.theme;
   save(); render(); $("dlg").close(); window.scrollTo(0, 0); toast("CV updated from " + file.name);
 }
-function download(name, data){
-  const a = link("", URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })));
+function saveFile(name, blob){
+  const a = link("", URL.createObjectURL(blob));
   a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function download(name, data){ saveFile(name, new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); }
+const fileName = () => txt(cv.name).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "my";
 
 /* Edit button */
 let wasSample = false;
@@ -760,41 +1016,230 @@ $("edit").onclick = () => {
 /* Save JSON button: everything on the page, with the theme and photo */
 $("saveJson").onclick = () => {
   const d = uploaded ? tidy(uploaded) : structuredClone(SAMPLE);
-  const file = txt(d.name).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-  download((file || "my") + "-cv.json", { ...d, theme, photo });
+  download(fileName() + "-cv.json", { ...d, theme, design, photoPosition: pos, photo });
   dirty = false; save(); toast("Saved to your downloads. Use Upload JSON to open it again.");
 };
-/* Sections popup */
-const SECTIONS = [["summary","Profile"],["experience","Experience"],["projects","Projects","IT themes only"],["skills","Skills"],["certifications","Certificates"],
-  ["education","Education"],["languages","Languages"],["qualities","Qualities"],["activities","Extra-curricular activities"],["references","Referees"],
-  ["declaration","Declaration"],["personal","Personal details"]];
-function tick(text, on, fn, cls, note){
-  const i = el("input"); i.type = "checkbox"; i.checked = on;
-  i.onchange = () => {
-    if (!editing) own();
-    fn(i.checked); changed(); render(); showSections();
+/* ================= SIDE PANEL ================= */
+const NAMES = { summary: "Profile", experience: "Experience", projects: "Projects", skills: "Skills", certifications: "Certificates", education: "Education",
+  languages: "Languages", qualities: "Qualities", activities: "Extra-curricular activities", references: "Referees", declaration: "Declaration", personal: "Personal details" };
+const COLS = { top: "Top of the page", main: "Main column", side: "Side column" };
+let tab = "design";
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  const again = tab === b.dataset.tab && $("panel").hasAttribute("data-open");
+  tab = b.dataset.tab;
+  $("panel").toggleAttribute("data-open", !again); /* only matters on small screens */
+  showPanel();
+});
+$("stage").addEventListener("click", () => { if ($("panel").hasAttribute("data-open")) { $("panel").removeAttribute("data-open"); showPanel(); } });
+function showPanel(){
+  const small = matchMedia("(max-width:1119px)").matches, open = $("panel").hasAttribute("data-open");
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab && (!small || open)));
+  ["design", "sections", "file"].forEach(t => $("pane-" + t).hidden = t !== tab);
+  $("docCv").setAttribute("aria-pressed", doc === "cv"); $("docLetter").setAttribute("aria-pressed", doc === "letter");
+  $("themeName").textContent = THEMES[theme].name;
+  $("photoBtn").textContent = photo ? "Adjust photo" : "Add photo";
+  $("font").value = design.font;
+  $("ownColor").value = design.color || THEME_WORD[theme][0];
+  $("swatches").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === design.color));
+  $("swatches").firstChild.style.background = THEME_WORD[theme][0];
+  $("sizes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === design.size));
+  showSections();
+}
+/* Design */
+function restyle(d){ setDesign({ ...design, ...d }); dirty = true; save(); render(); }
+$("swatches").append(...[["Theme colour", ""], ...Object.entries(COLORS)].map(([name, c]) => {
+  const b = btn("", c ? "" : "Auto", name, () => restyle({ color: c })); b.dataset.c = c; b.title = name; b.style.background = c; return b;
+}));
+$("ownColor").onchange = e => {
+  restyle({ color: e.target.value });
+  if (design.color !== e.target.value) toast("Made a little darker so the text stays easy to read.");
+};
+$("font").append(...[["", ["Theme font"]], ...Object.entries(FONTS)].map(([k, f]) => { const o = el("option", "", f[0]); o.value = k; return o; }));
+$("font").onchange = e => restyle({ font: e.target.value });
+$("sizes").append(...Object.entries(SIZES).map(([k, s]) => { const b = btn("", s[0], s[0], () => restyle({ size: k })); b.dataset.s = k; return b; }));
+$("plain").onclick = () => restyle({ color: "", font: "", size: "normal" });
+/* Sections: show, hide and reorder */
+function change(fn){ if (!editing) own(); fn(); changed(); render(); }
+function tick(id, text, on, fn, cls){
+  const i = el("input"); i.type = "checkbox"; i.checked = on; i.dataset.f = id;
+  i.onchange = () => change(() => fn(i.checked));
+  return el("label", cls, i, el("span", "", text));
+}
+/* put a section into a column, at a position */
+function moveTo(key, col, at){
+  const P = placement(), kind = tech() ? "tech" : "classic";
+  for (const c in P) { const i = P[c].indexOf(key); if (i >= 0) { P[c].splice(i, 1); if (c === col && i < at) at--; } }
+  P[col].splice(at, 0, key);
+  change(() => uploaded.layout = { ...uploaded.layout, [kind]: P });
+}
+function step(key, dir){
+  const P = placement(), cols = Object.keys(P), c = cols.findIndex(x => P[x].includes(key)), i = P[cols[c]].indexOf(key), n = i + dir;
+  if (n >= 0 && n < P[cols[c]].length) moveTo(key, cols[c], dir > 0 ? n + 1 : n);
+  else if (cols[c + dir]) moveTo(key, cols[c + dir], dir > 0 ? 0 : P[cols[c + dir]].length);
+}
+function startDrag(e, row){
+  e.preventDefault();
+  let drop = null;
+  const pane = $("pane-sections"), clear = () => pane.querySelectorAll(".before,.after").forEach(x => x.classList.remove("before", "after"));
+  row.classList.add("dragging");
+  const move = m => {
+    clear(); drop = null;
+    const b = pane.getBoundingClientRect();
+    if (m.clientY < b.top + 30) pane.scrollTop -= 12; else if (m.clientY > b.bottom - 30) pane.scrollTop += 12;
+    const hit = document.elementFromPoint(m.clientX, m.clientY), t = hit && hit.closest(".srow,.scol[data-col]");
+    if (!t || t === row) return;
+    if (t.classList.contains("scol")) { t.classList.add("after"); drop = [t.dataset.col, 0]; return; }
+    const q = t.getBoundingClientRect(), low = m.clientY > q.top + q.height / 2;
+    t.classList.add(low ? "after" : "before"); drop = [t.dataset.col, +t.dataset.i + (low ? 1 : 0)];
   };
-  return el("label", cls, i, el("span", "", text, note ? el("small", "", " – " + note) : null));
+  const end = u => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+    clear(); row.classList.remove("dragging");
+    if (drop && u.type === "pointerup") moveTo(row.dataset.key, ...drop);
+  };
+  addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
 }
 function showSections(){
-  const at = [...$("secList").querySelectorAll("input")].indexOf(document.activeElement);
-  const src = uploaded || SAMPLE, hid = list(src.hidden);
+  const box = $("secList"), at = box.contains(document.activeElement) && document.activeElement.dataset.f;
+  const letter = doc === "letter";
+  $("secNote").textContent = letter ? "Sections belong to the CV. Choose CV at the top to change them." : "Drag ⠿ or use the arrows to change the order. Untick a section to hide it.";
+  if (letter) return box.replaceChildren();
+  const hid = list(cv.hidden), P = placement(), cols = Object.keys(P), rows = [];
   const flip = key => on => { uploaded.hidden = uploaded.hidden.filter(k => k !== key); if (!on) uploaded.hidden.push(key); };
-  const rows = SECTIONS.map(([key, name, note]) => el("div", "sw", tick(name, !hid.includes(key), flip(key), "", note)));
-  if (!hid.includes("personal")) {
-    list(src.personal).forEach((p, i) => {
-      const it = tick("IT themes", !p.hidden && !p.hideInIT, on => uploaded.personal[i].hideInIT = !on, "it");
-      it.firstChild.disabled = !!p.hidden;
-      it.firstChild.setAttribute("aria-label", (txt(p.label) || "Detail") + " in IT themes");
-      rows.push(el("div", "sw sub", tick(txt(p.label) || "Detail", !p.hidden, on => uploaded.personal[i].hidden = !on), it));
+  cols.forEach((c, ci) => {
+    const h = el("div", "scol", COLS[c]); h.dataset.col = c; rows.push(h);
+    P[c].forEach((key, i) => {
+      const grip = el("button", "grip", "⠿"); grip.type = "button"; grip.tabIndex = -1; grip.setAttribute("aria-hidden", "true");
+      const up = btn("", "↑", "Move " + NAMES[key] + " up", () => step(key, -1)), down = btn("", "↓", "Move " + NAMES[key] + " down", () => step(key, 1));
+      up.dataset.f = "up-" + key; down.dataset.f = "down-" + key;
+      up.disabled = ci === 0 && i === 0; down.disabled = ci === cols.length - 1 && i === P[c].length - 1;
+      const row = el("div", "srow", grip, tick(key, NAMES[key], !hid.includes(key), flip(key)), up, down);
+      row.dataset.key = key; row.dataset.col = c; row.dataset.i = i;
+      grip.onpointerdown = e => startDrag(e, row);
+      rows.push(row);
     });
-    rows.push(el("div", "sw sub", tick("Date of birth", !hid.includes("dateOfBirth"), flip("dateOfBirth"))));
+  });
+  if (!hid.includes("personal")) {
+    /* row numbers must match the stored list, which may still hold blank rows */
+    const src = (uploaded || SAMPLE).personal;
+    rows.push(el("div", "scol", "Personal details to show"));
+    list(src).forEach((p, i) => {
+      const name = txt(p.label) || "Detail";
+      const it = tick("it-" + i, "IT themes", !p.hidden && !p.hideInIT, on => uploaded.personal[i].hideInIT = !on, "it");
+      it.firstChild.disabled = !!p.hidden; it.firstChild.setAttribute("aria-label", name + " in IT themes");
+      rows.push(el("div", "drow", tick("p-" + i, name, !p.hidden, on => uploaded.personal[i].hidden = !on), it));
+    });
+    rows.push(el("div", "drow", tick("dob", "Date of birth", !hid.includes("dateOfBirth"), flip("dateOfBirth"))));
   }
-  $("secList").replaceChildren(...rows);
-  if (at >= 0) $("secList").querySelectorAll("input")[at].focus();
+  const top = $("pane-sections").scrollTop;
+  box.replaceChildren(...rows);
+  $("pane-sections").scrollTop = top;
+  const back = at && box.querySelector('[data-f="' + at + '"]'); if (back) back.focus();
 }
-$("openSections").onclick = () => { showSections(); $("secDlg").showModal(); };
-$("closeSections").onclick = () => $("secDlg").close();
+matchMedia("(max-width:1119px)").addEventListener("change", showPanel);
+/* CV or cover letter */
+function showDoc(d){ doc = d; render(); window.scrollTo(0, 0); }
+$("docCv").onclick = () => showDoc("cv");
+$("docLetter").onclick = () => showDoc("letter");
+/* Download menu */
+document.addEventListener("click", e => { if (!$("dlMenu").contains(e.target)) $("dlMenu").open = false; });
+$("dlMenu").onkeydown = e => { if (e.key === "Escape") { $("dlMenu").open = false; $("dlMenu").firstElementChild.focus(); } };
+function letterReady(){
+  $("dlMenu").open = false;
+  return doc !== "letter" || !Object.values(letterOf(cv)).flat().some(t => /\[[^\]]+\]/.test(txt(t)))
+    || confirm("The letter still has parts in [brackets] to fill in. Download it anyway?");
+}
+
+/* ================= WORD FILE =================
+   A .docx file is a zip of XML files. This writes both, with no extra library. */
+const xml = s => txt(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function zip(files){
+  const enc = new TextEncoder(), table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = b => { let c = ~0; for (const x of b) c = table[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  const parts = [], dir = []; let at = 0;
+  const rec = (sig, nums) => { const v = new DataView(new ArrayBuffer(4 + nums.reduce((a, [, s]) => a + s, 0))); v.setUint32(0, sig, true); let o = 4; nums.forEach(([n, s]) => { s === 2 ? v.setUint16(o, n, true) : v.setUint32(o, n, true); o += s; }); return new Uint8Array(v.buffer); };
+  for (const [name, data] of Object.entries(files)) {
+    const n = enc.encode(name), b = typeof data === "string" ? enc.encode(data) : data, c = crc(b);
+    const common = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [c, 4], [b.length, 4], [b.length, 4], [n.length, 2], [0, 2]];
+    const head = rec(0x04034b50, common);
+    parts.push(head, n, b);
+    dir.push(rec(0x02014b50, [[20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [at, 4]]), n);
+    at += head.length + n.length + b.length;
+  }
+  const size = dir.reduce((a, x) => a + x.length, 0), count = Object.keys(files).length;
+  return new Blob([...parts, ...dir, rec(0x06054b50, [[0, 2], [0, 2], [count, 2], [count, 2], [size, 4], [at, 4], [0, 2]])],
+    { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+/* the photo as it looks in its box */
+async function croppedPhoto(back = "#ffffff"){
+  if (!photo) return null;
+  const img = new Image(); img.src = photo;
+  try { await img.decode(); } catch (e) { return null; }
+  const S = 450, c = document.createElement("canvas"); c.width = c.height = S;
+  const k = S / Math.min(img.naturalWidth, img.naturalHeight) * pos.zoom, w = img.naturalWidth * k, h = img.naturalHeight * k;
+  const g = c.getContext("2d");
+  g.fillStyle = back; g.fillRect(0, 0, S, S);
+  g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, 7); g.clip();
+  g.drawImage(img, (S - w) * pos.x / 100, (S - h) * pos.y / 100, w, h);
+  return Uint8Array.from(atob(c.toDataURL("image/jpeg", .9).split(",")[1]), x => x.charCodeAt(0));
+}
+async function wordFile(){
+  const color = (design.color || THEME_WORD[theme][0]).slice(1), font = design.font ? FONTS[design.font][2] : THEME_WORD[theme][1];
+  const base = { small: 19, normal: 21, large: 23 }[design.size], band = theme === "studio" || theme === "technavy";
+  const R = (t, o = {}) => txt(t) ? `<w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.i ? "<w:i/>" : ""}${o.color ? `<w:color w:val="${o.color}"/>` : ""}${o.size ? `<w:sz w:val="${o.size}"/>` : ""}</w:rPr>${o.tab ? "<w:tab/>" : ""}<w:t xml:space="preserve">${xml(t)}${o.after || ""}</w:t></w:r>` : "";
+  const para = (runs, o = {}) => runs ? `<w:p><w:pPr>${o.style ? `<w:pStyle w:val="${o.style}"/>` : ""}${o.keep ? "<w:keepNext/>" : ""}${o.bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ""}${o.tab ? '<w:tabs><w:tab w:val="right" w:pos="9900"/></w:tabs>' : ""}<w:spacing w:before="${o.before || 0}" w:after="${o.after == null ? 40 : o.after}"/></w:pPr>${runs}</w:p>` : "";
+  const grey = "454B54", head = t => para(R(t), { style: "Heading1", before: 220, after: 80 });
+  const bullets = a => list(a).map(t => para(R(t), { bullet: true, after: 20 })).join("");
+  const item = (title, under, right) => para(R(title, { b: true }) + R(right, { b: true, tab: !!txt(title) }), { tab: true, keep: !!under, before: 60, after: 0 }) + para(R(under, { color: grey }));
+  const W = {
+    summary: () => para(R(cv.summary)),
+    experience: () => list(cv.experience).map(x => item(x.role, join(x.company, x.location), x.period) + bullets(x.details) + (tech() ? para(R(join(...list(x.tech)), { i: true })) : "")).join(""),
+    projects: () => list(cv.projects).map(p => item(p.name, safeUrl(p.url)) + para(R(p.description)) + para(R(join(...list(p.tech)), { i: true }))).join(""),
+    skills: () => list(cv.skills).filter(g => list(g.items).length).map(g => para(R(g.group, { b: true, after: ":  " }) + R(join(...g.items)))).join(""),
+    certifications: () => list(cv.certifications).map(c => item(c.name, join(c.issuer, c.year))).join(""),
+    education: () => list(cv.education).map(e => item(e.name, join(e.school, e.year))).join(""),
+    personal: () => personalRows().map(([a, b]) => para(R(a, { b: true, after: ":  " }) + R(b), { after: 20 })).join(""),
+    languages: () => list(cv.languages).map(l => { const n = num(Math.round(Number(l.level)), 0, 4, 0); return para(R(l.name, { b: true, after: "  " }) + R("●".repeat(n) + "○".repeat(4 - n), { color }), { after: 20 }); }).join(""),
+    qualities: () => para(R(join(...list(cv.qualities)))),
+    activities: () => bullets(cv.activities),
+    references: () => list(cv.references).map(r => item(r.name, join(r.title, r.company)) + para(R([r.phone, r.email, r.address].map(txt).filter(Boolean).join("  |  "), { color: grey }))).join(""),
+    declaration: () => para(R(txt(cv.declaration) && "“" + txt(cv.declaration) + "”", { i: true }), { before: 200 })
+  };
+  let body;
+  if (doc === "letter") {
+    const L = letterOf(cv);
+    body = para(R(txt(L.date) || today()), { before: 240, after: 240 }) + [L.recipient, L.company, L.address].map(t => para(R(t), { after: 0 })).join("")
+      + para(R(L.greeting), { before: 240, after: 160 }) + para(R(L.subject, { b: true }), { after: 160 }) + list(L.body).map(t => para(R(t), { after: 160 })).join("")
+      + para(R(L.closing), { before: 120, after: 480 }) + para(R(cv.name, { b: true }));
+  } else {
+    const titles = { ...NAMES, certifications: tech() ? "Certifications" : "Professional qualifications" };
+    body = Object.values(placement()).flat().filter(k => !isHidden(k)).map(k => { const t = W[k](); return t && (k === "declaration" ? t : head(titles[k]) + t); }).join("");
+  }
+  /* name, contact details and photo, in a table without borders */
+  const pic = await croppedPhoto(band ? "#" + color : undefined), ink = band ? "FFFFFF" : "", top = para(R(cv.name, { b: true, color: ink || color, size: 52 }), { after: 20 })
+    + para(R(cv.title, { b: true, color: ink, size: base + 4 }), { after: 100 })
+    + [[...list(cv.phones), cv.email], [cv.address], list(cv.links).map(l => txt(l.label) || safeUrl(l.url))].map(a => para(R(a.map(txt).filter(Boolean).join("  |  "), { color: ink }), { after: 20 })).join("");
+  const E = 1190625, draw = pic ? `<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${E}" cy="${E}"/><wp:docPr id="1" name="Photo" descr="Photo of ${xml(cv.name)}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="photo.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${E}" cy="${E}"/></a:xfrm><a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>` : "";
+  const cell = (w, x) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${band ? `<w:shd w:val="clear" w:color="auto" w:fill="${color}"/>` : ""}<w:vAlign w:val="center"/></w:tcPr>${x || "<w:p/>"}</w:tc>`;
+  const widths = pic ? [7700, 2200] : [9900], pad = band ? 160 : 0;
+  const header = `<w:tbl><w:tblPr><w:tblW w:w="9900" w:type="dxa"/>${band ? "" : `<w:tblBorders><w:bottom w:val="single" w:sz="12" w:space="0" w:color="${color}"/></w:tblBorders>`}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="${pad}" w:type="dxa"/><w:left w:w="${pad}" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:right w:w="${pad}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr>${cell(widths[0], top)}${pic ? cell(widths[1], draw) : ""}</w:tr></w:tbl>`;
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const type = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
+  const files = {
+    "[Content_Types].xml": X + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${type}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${type}styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${type}numbering+xml"/></Types>`,
+    "_rels/.rels": X + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    "word/document.xml": X + `<w:document ${ns} xmlns:r="${rel}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${header}${body || "<w:p/>"}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="1003" w:bottom="850" w:left="1003" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+    "word/_rels/document.xml.rels": X + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${rel}/numbering" Target="numbering.xml"/>${pic ? `<Relationship Id="rId3" Type="${rel}/image" Target="media/photo.jpg"/>` : ""}</Relationships>`,
+    "word/styles.xml": X + `<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}" w:eastAsia="${font}"/><w:sz w:val="${base}"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}" w:eastAsia="${font}"/><w:sz w:val="${base}"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="2" w:color="C9D0D9"/></w:pBdr><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="${color}"/><w:sz w:val="${base + 5}"/></w:rPr></w:style></w:styles>`,
+    "word/numbering.xml": X + `<w:numbering ${ns}><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`
+  };
+  if (pic) files["word/media/photo.jpg"] = pic;
+  return zip(files);
+}
+$("word").onclick = async () => {
+  if (!letterReady()) return;
+  saveFile(fileName() + (doc === "letter" ? "-cover-letter" : "-cv") + ".docx", await wordFile());
+};
 
 let category = "All themes";
 function showThemes(){
@@ -813,7 +1258,7 @@ function showThemes(){
     const thumb = el("span", "thumb", page); thumb.setAttribute("aria-hidden", "true");
     const b = el("button", "card", thumb, el("b", "", t.name), el("small", "", t.note));
     b.type = "button"; b.dataset.id = id; b.setAttribute("aria-pressed", id === theme);
-    b.onclick = () => { theme = id; save(); render(); $("themeDlg").close(); };
+    b.onclick = () => { theme = id; dirty = true; save(); render(); $("themeDlg").close(); };
     return b;
   }));
 }
@@ -822,7 +1267,7 @@ $("closeThemes").onclick = () => $("themeDlg").close();
 $("openUpload").onclick = () => { showErr(""); $("dlg").showModal(); };
 $("closeDlg").onclick = () => $("dlg").close();
 /* a click outside a popup closes it */
-[$("dlg"), $("themeDlg"), $("secDlg")].forEach(d => d.onclick = e => {
+[$("dlg"), $("themeDlg"), $("photoDlg")].forEach(d => d.onclick = e => {
   const r = d.getBoundingClientRect();
   if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
 });
@@ -838,21 +1283,22 @@ window.addEventListener("beforeprint", () => {
   if (editing) build($("sheet"), theme); /* print the finished look, not the edit boxes */
   const s = $("sheet"), hints = s.querySelectorAll(".hint");
   hints.forEach(h => h.hidden = true);
-  s.style.cssText = "max-width:none;min-height:0";
+  s.style.maxWidth = "none"; s.style.minHeight = "0";
   let fit = 1;
   /* 1068px = A4 height minus the bottom margin; the 30px body padding is dropped in print */
-  for (let z = 1; z >= .84; z -= .02) {
+  for (let z = 1; z >= (design.size === "large" ? .96 : .84); z -= .02) {
     s.style.zoom = z; s.style.width = 794 / z + "px";
     if (s.getBoundingClientRect().height - 30 * z <= 1068) { fit = z; break; }
   }
-  s.style.cssText = "zoom:" + fit;
+  unfit(); s.style.zoom = fit;
   hints.forEach(h => h.hidden = false);
 });
-window.addEventListener("afterprint", () => { $("sheet").style.cssText = ""; $("mobileCss").media = MOBILE; if (editing) render(); });
-$("export").onclick = () => window.print();
+function unfit(){ ["maxWidth", "minHeight", "zoom", "width"].forEach(k => $("sheet").style[k] = ""); }
+window.addEventListener("afterprint", () => { unfit(); $("mobileCss").media = MOBILE; if (editing) render(); });
+$("export").onclick = () => { if (letterReady()) window.print(); };
 $("reset").onclick = () => {
   if (!confirm("Go back to the sample CV? Your details, edits and photo will be removed from this page.")) return;
-  hideToast(); editing = false; dirty = false; uploaded = null; photo = ""; theme = "normal"; save(); render();
+  hideToast(); editing = false; dirty = false; uploaded = null; photo = ""; setPos(); setDesign(); theme = "normal"; save(); render();
 };
 render();
 </script>
