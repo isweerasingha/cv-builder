@@ -1,0 +1,10 @@
+# Real CV details and photos. Never publish these.
+*-cv.json
+!sample-cv.json
+*.docx
+*.pdf
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
