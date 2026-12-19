@@ -203,6 +203,38 @@ dialog .x:hover{background:#f1f3f6}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* ---------- Edit mode ---------- */
+.btn[aria-pressed=true]{background:#1b5fa8;border-color:#1b5fa8;color:#fff}
+.f{display:inline-block;min-width:34px;max-width:100%;padding:0 3px;border-radius:3px;outline:1px dashed color-mix(in srgb,currentColor 45%,transparent);white-space:pre-wrap;cursor:text}
+.f.wide{display:block}
+.f:hover{outline-style:solid}
+.f:focus{outline:2px solid #4c8dff}
+.f:empty::before{content:attr(data-ph);opacity:.65;font-weight:400}
+.sheet[data-editing] .meta,.sheet[data-editing] .contact span{line-height:1.8}
+.sheet[data-editing] .tags li::after{content:none!important}
+.sheet[data-editing] .tags li{display:inline-flex;align-items:center;gap:2px;margin:0 4px 4px 0}
+.mini{width:22px;height:22px;border:0;border-radius:50%;background:none;font-size:16px;line-height:1;opacity:.75;vertical-align:middle}
+.mini:hover{background:#c0392b;color:#fff;opacity:1}
+.tool{border:1px solid color-mix(in srgb,currentColor 40%,transparent);background:none;border-radius:6px;padding:2px 9px;font:600 12px/1.6 Arial,sans-serif}
+.tool:hover{border-color:currentColor}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 4px}
+.addrow{margin-top:8px}
+.dots button{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--accent);background:none;padding:0}
+.lv{display:flex;align-items:center;gap:8px}
+.dots button.on{background:var(--accent)}
+.f-date{font:inherit;color:inherit;background:none;border:1px dashed currentColor;border-radius:3px;max-width:100%}
+.toast button{margin-left:14px;border:0;background:none;color:#9ccbff;font-weight:700;text-decoration:underline}
+#secDlg{max-height:calc(100vh - 40px)}
+#secList{margin-top:14px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:7px 0;border-bottom:1px solid #e3e6eb}
+.sw.sub{padding-left:22px}
+.sw label{display:flex;align-items:center;gap:10px;color:#17191e;font-weight:600;cursor:pointer}
+.sw.sub label{font-weight:400}
+.sw label.it{font-size:13px;color:#4a505b}
+.sw label:has(:disabled){opacity:.45}
+.sw input{width:18px;height:18px;accent-color:#1b5fa8;flex:none}
+.sw small{color:#59606c;font-weight:400}
+
 /* ---------- Theme chooser ---------- */
 #themeDlg{width:min(940px,calc(100vw - 32px));height:min(760px,calc(100vh - 40px))}
 #themeDlg[open]{display:flex;flex-direction:column;gap:16px}
@@ -232,6 +264,8 @@ dialog .x:hover{background:#f1f3f6}
 }
 </style>
 <style id="mobileCss" media="screen and (max-width:760px)">
+  .bar{gap:6px;padding:8px}
+  .bar .btn{padding:6px 10px;font-size:13px}
   #sheet{margin:0;min-height:0;box-shadow:none}
   #sheet .head{flex-direction:column-reverse;align-items:flex-start;padding:26px 20px;gap:18px}
   #sheet[data-layout="classic"]:not([data-theme="studio"]) .head,#sheet[data-theme="simple"] .head{margin:0 20px;padding:26px 0 20px}
@@ -253,7 +287,10 @@ dialog .x:hover{background:#f1f3f6}
 
 <div class="bar">
   <button class="btn" id="openThemes" aria-haspopup="dialog">Theme: <span id="themeName"></span> ▾</button>
+  <button class="btn" id="edit" aria-pressed="false">Edit</button>
+  <button class="btn" id="openSections" aria-haspopup="dialog">Sections</button>
   <button class="btn" id="openUpload">Upload JSON</button>
+  <button class="btn" id="saveJson">Save JSON</button>
   <button class="btn primary" id="export">Export PDF</button>
   <button class="btn quiet" id="reset">Reset</button>
 </div>
@@ -267,6 +304,13 @@ dialog .x:hover{background:#f1f3f6}
     <div class="cards" id="cards"></div>
     <nav class="cats" id="cats" aria-label="Theme categories"></nav>
   </div>
+</dialog>
+
+<dialog id="secDlg" aria-labelledby="secT">
+  <button class="x" id="closeSections" aria-label="Close">×</button>
+  <h2 id="secT">Show or hide sections</h2>
+  <p>Hidden parts stay in your details but are left off the page and the PDF.</p>
+  <div id="secList"></div>
 </dialog>
 
 <dialog id="dlg" aria-labelledby="dlgT">
@@ -388,20 +432,49 @@ function bullets(items, cls){
 
 /* ================= STATE ================= */
 let uploaded = null, photo = "", theme = "normal", cv;
+let editing = false;   /* the Edit button is on */
+let drawEdit = false;  /* the page being drawn right now has editable text */
+let dirty = false;     /* edited since the last Save JSON */
 /* show the uploaded CV, or the sample until there is one */
-function choose(){ cv = uploaded || SAMPLE; }
+function choose(){ cv = drawEdit ? uploaded : uploaded ? tidy(uploaded) : SAMPLE; }
+/* A copy without the blank lines and blank entries that editing can leave behind */
+function tidy(d){
+  d = structuredClone(d);
+  const texts = a => a.filter(v => txt(v));
+  LISTS.forEach(k => {
+    if (!Array.isArray(d[k])) return;
+    if (!OBJECT_LISTS.includes(k)) { d[k] = texts(d[k]); return; }
+    d[k].forEach(o => Object.keys(o).forEach(p => { if (Array.isArray(o[p])) o[p] = texts(o[p]); }));
+    d[k] = d[k].filter(o => Object.entries(o).some(([p, v]) => p !== "level" && (Array.isArray(v) ? v.length : typeof v !== "boolean" && txt(v))));
+  });
+  return d;
+}
+/* Use a private copy of the details that is safe to change */
+function own(){
+  uploaded = structuredClone(uploaded || SAMPLE);
+  LISTS.concat("hidden").forEach(k => uploaded[k] = list(uploaded[k]));
+  uploaded.experience.forEach(x => { x.details = list(x.details); x.tech = list(x.tech); });
+  uploaded.projects.forEach(x => x.tech = list(x.tech));
+  uploaded.skills.forEach(x => x.items = list(x.items));
+}
+const isHidden = k => list(cv.hidden).includes(k);
 try {
   localStorage.removeItem("cv-builder-v1"); /* older version of this page */
   const s = JSON.parse(localStorage.getItem(KEY));
-  if (s) { if (s.cv && !check(s.cv)) uploaded = s.cv; photo = s.photo || ""; theme = isTheme(s.theme) ? s.theme : "normal"; }
+  if (s) { if (s.cv && !check(s.cv)) uploaded = s.cv; photo = s.photo || ""; dirty = !!s.dirty; theme = isTheme(s.theme) ? s.theme : "normal"; }
 } catch (e) {}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({ cv: uploaded, photo, theme })); } catch (e) {} }
+let warned = false;
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({ cv: uploaded, photo, theme, dirty })); }
+  catch (e) { if (!warned) { warned = true; toast("This browser could not keep your changes. Use Save JSON before closing."); } }
+}
 
 /* Returns an error message, or "" when the data can be used */
 function check(d){
   if (!d || typeof d !== "object" || Array.isArray(d)) return "The file must contain one JSON object. Start from a sample file.";
   const bad = [];
-  if (!txt(d.name)) bad.push('"name" is missing.');
+  if (d.name == null || typeof d.name === "object") bad.push('"name" is missing.');
+  if (d.hidden != null && !Array.isArray(d.hidden)) bad.push('"hidden" must be a list, written inside [ ].');
   LISTS.forEach(k => {
     if (d[k] == null) return;
     if (!Array.isArray(d[k])) bad.push(`"${k}" must be a list, written inside [ ].`);
@@ -421,7 +494,7 @@ const S = {
     ? section("Projects", list(cv.projects).map(p => el("div", "entry",
         el("h3", "", safeUrl(p.url) ? link(txt(p.name), safeUrl(p.url)) : txt(p.name)),
         txt(p.description) && el("p", "", txt(p.description)), bullets(p.tech, "tags"))))
-    : el("section", "hint", "No projects yet. Use Upload JSON to add IT skills, projects and experience. This note is not printed."),
+    : el("section", "hint", "No projects yet. Click Edit to add one, or hide this in Sections. This note is not printed."),
   skills: () => section("Skills", list(cv.skills).filter(g => list(g.items).length).map(g =>
     el("div", "skillrow", el("h3", "", txt(g.group)), bullets(g.items, "tags"))), "skills"),
   certifications: () => section(tech() ? "Certifications" : "Professional qualifications", list(cv.certifications).map(c => el("div", "entry",
@@ -429,9 +502,10 @@ const S = {
   education: () => section("Education", list(cv.education).map(e => el("div", "entry",
     el("h3", "", txt(e.name)), el("div", "meta", join(e.school, e.year))))),
   personal: () => {
-    const rows = list(cv.personal).filter(p => txt(p.value) && !(tech() && p.hideInIT)).map(p => [txt(p.label), txt(p.value)]);
+    const rows = list(cv.personal).filter(p => txt(p.value) && rowShown(p)).map(p => [txt(p.label), txt(p.value)]);
     const m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(txt(cv.dateOfBirth));
-    if (m) {
+    if (isHidden("dateOfBirth")) ;
+    else if (m) {
       const n = new Date(), [y, mo, d] = m.slice(1).map(Number);
       const age = n.getFullYear() - y - ((n.getMonth() + 1) * 100 + n.getDate() < mo * 100 + d ? 1 : 0);
       rows.push(["Date of birth", m[0].replace(/-/g, "/") + " (age " + age + ")"]);
@@ -453,7 +527,122 @@ const S = {
     txt(r.address) && withIcon("div", "address", txt(r.address), "meta")))),
   declaration: () => txt(cv.declaration) ? el("section", "declare", "“" + txt(cv.declaration) + "”") : null
 };
-const pick = names => names.map(n => S[n]());
+const rowShown = p => !p.hidden && !(tech() && p.hideInIT);
+
+/* ================= EDIT MODE =================
+   E draws the same sections as S, with editable text and add / remove buttons. */
+let focusOn = null, focusNode = null; /* the text box to jump to after drawing */
+function changed(){ dirty = true; save(); }
+function redraw(o, k){
+  focusOn = o ? { o, k } : null; focusNode = null;
+  render();
+  if (focusNode) focusNode.focus();
+}
+/* one editable piece of text: writes straight into o[k] */
+function F(o, k, label, wide){
+  const n = el("span", "f" + (wide ? " wide" : ""), txt(o[k]));
+  n.setAttribute("contenteditable", "true");
+  n.setAttribute("role", "textbox"); n.setAttribute("aria-label", label); n.dataset.ph = label;
+  n.oninput = () => {
+    const t = n.textContent.replace(/\u00a0/g, " ");
+    if (!t.trim()) n.textContent = "";
+    o[k] = t.trim(); changed();
+  };
+  n.onpaste = e => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s*[\r\n]+\s*/g, " ")); };
+  n.ondrop = e => e.preventDefault();
+  n.onkeydown = e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (Array.isArray(o)) { if (txt(o[k])) { o.splice(k + 1, 0, ""); redraw(o, k + 1); } } /* Enter adds the next line */
+    else n.blur();
+  };
+  if (k === "url") n.onblur = () => {
+    if (/^[\w-]+(\.[\w-]+)+/.test(txt(o.url))) { o.url = "https://" + txt(o.url); n.textContent = o.url; changed(); }
+  };
+  if (focusOn && focusOn.o === o && focusOn.k === k) focusNode = n;
+  return n;
+}
+function btn(cls, text, label, fn){
+  const b = el("button", cls, text); b.type = "button";
+  if (label !== text) b.setAttribute("aria-label", label);
+  b.onclick = fn; return b;
+}
+function remove(arr, i, noun){
+  const [item] = arr.splice(i, 1);
+  changed(); redraw();
+  toast(noun[0].toUpperCase() + noun.slice(1) + " removed", () => { arr.splice(i, 0, item); changed(); redraw(); });
+}
+const del = (arr, i, noun) => btn("mini", "×", "Remove " + noun, () => remove(arr, i, noun));
+const add = (arr, noun, make, key) => btn("tool", "+ Add " + noun, "+ Add " + noun, () => {
+  const item = make(); arr.push(item); changed();
+  redraw(key ? item : arr, key || arr.length - 1);
+});
+const addRow = (...a) => el("div", "addrow", add(...a));
+const tools = (arr, i, noun) => el("div", "tools",
+  i > 0 && btn("tool", "↑ Move up", "Move " + noun + " up", () => { arr.splice(i - 1, 0, ...arr.splice(i, 1)); changed(); redraw(); }) || null,
+  btn("tool", "Remove " + noun, "Remove " + noun, () => remove(arr, i, noun)));
+/* a list of short texts */
+const words = (arr, cls, noun) => el("div", "", arr.length ? el("ul", cls, arr.map((_, i) => el("li", "", F(arr, i, noun), del(arr, i, noun)))) : null,
+  el("div", "addrow", add(arr, noun, () => "")));
+const entries = (arr, noun, draw) => arr.map((x, i) => el("div", "entry", draw(x), tools(arr, i, noun)));
+
+const E = {
+  summary: () => section("Profile", el("p", "", F(cv, "summary", "Write about yourself", true)), "summary"),
+  experience: () => section("Experience", [...entries(cv.experience, "job", x => [
+      el("div", "row", el("h3", "", F(x, "role", "Job title")), el("span", "period", F(x, "period", "Dates"))),
+      el("div", "meta", F(x, "company", "Company"), " ", F(x, "location", "Location")),
+      words(x.details, "", "detail"), tech() ? words(x.tech, "tags", "technology") : null].filter(Boolean)),
+    addRow(cv.experience, "job", () => ({ role: "", company: "", period: "", details: [], tech: [] }), "role")]),
+  projects: () => section("Projects", [...entries(cv.projects, "project", p => [
+      el("h3", "", F(p, "name", "Project name")), el("div", "meta", F(p, "url", "Web link (optional)")),
+      el("p", "", F(p, "description", "What it does", true)), words(p.tech, "tags", "technology")]),
+    addRow(cv.projects, "project", () => ({ name: "", description: "", url: "", tech: [] }), "name")]),
+  skills: () => section("Skills", [...cv.skills.map((g, i) => el("div", "skillrow", el("h3", "", F(g, "group", "Group")),
+      el("div", "", words(g.items, "tags", "skill"), tools(cv.skills, i, "skill group")))),
+    addRow(cv.skills, "skill group", () => ({ group: "", items: [] }), "group")], "skills"),
+  certifications: () => section(tech() ? "Certifications" : "Professional qualifications", [...entries(cv.certifications, "certificate", c => [
+      el("h3", "", F(c, "name", "Certificate name")), el("div", "meta", F(c, "issuer", "Institute"), " ", F(c, "year", "Year"))]),
+    addRow(cv.certifications, "certificate", () => ({ name: "", issuer: "", year: "" }), "name")]),
+  education: () => section("Education", [...entries(cv.education, "education", e => [
+      el("h3", "", F(e, "name", "Course or exam")), el("div", "meta", F(e, "school", "School"), " ", F(e, "year", "Year"))]),
+    addRow(cv.education, "education", () => ({ name: "", school: "", year: "" }), "name")]),
+  personal: () => section("Personal details", [el("dl", "facts",
+      cv.personal.map((p, i) => rowShown(p) ? el("div", "", el("dt", "", F(p, "label", "Label")),
+        el("dd", "", F(p, "value", "Detail"), del(cv.personal, i, "detail"))) : null),
+      isHidden("dateOfBirth") ? null : el("div", "", el("dt", "", "Date of birth"), el("dd", "", birthField()))),
+    addRow(cv.personal, "detail", () => ({ label: "", value: "" }), "label")]),
+  languages: () => section("Languages", [...cv.languages.map((l, i) => el("div", "lang", F(l, "name", "Language"), el("span", "lv",
+      el("span", "dots", [1,2,3,4].map(n => btn(n <= (Number(l.level) || 0) ? "on" : "", "", "Level " + n + " of 4", () => {
+        l.level = Number(l.level) === n ? n - 1 : n; changed(); redraw();
+      }))), del(cv.languages, i, "language")))),
+    addRow(cv.languages, "language", () => ({ name: "", level: 3 }), "name")]),
+  qualities: () => section("Qualities", words(cv.qualities, "tags", "quality")),
+  activities: () => section("Extra-curricular activities", words(cv.activities, "plain", "activity")),
+  references: () => section("Referees", [...entries(cv.references, "referee", r => [
+      el("h3", "", F(r, "name", "Referee name")), el("div", "meta", F(r, "title", "Job title")), el("div", "meta", F(r, "company", "Company")),
+      withIcon("div", "phone", F(r, "phone", "Phone"), "meta"), withIcon("div", "email", F(r, "email", "Email"), "meta"),
+      withIcon("div", "address", F(r, "address", "Address"), "meta")]),
+    addRow(cv.references, "referee", () => ({ name: "", title: "", company: "", address: "", phone: "", email: "" }), "name")]),
+  declaration: () => el("section", "declare", F(cv, "declaration", "Declaration", true))
+};
+function birthField(){
+  const v = txt(cv.dateOfBirth), m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(v);
+  if (v && !m) return F(cv, "dateOfBirth", "Date of birth");
+  const i = el("input", "f-date"), own = cv; i.type = "date"; i.setAttribute("aria-label", "Date of birth");
+  if (m) i.value = [m[1], m[2].padStart(2, "0"), m[3].padStart(2, "0")].join("-");
+  i.onchange = () => { own.dateOfBirth = i.value; changed(); };
+  return i;
+}
+function editContact(){
+  return [
+    withIcon("li", "phone", [...cv.phones.flatMap((_, i) => [F(cv.phones, i, "Phone"), del(cv.phones, i, "phone number"), " "]), add(cv.phones, "phone", () => "")], "wide"),
+    withIcon("li", "email", F(cv, "email", "Email"), "wide"),
+    ...cv.links.map((l, i) => withIcon("li", "link", [F(l, "label", "Link text"), " ", F(l, "url", "Web address"), del(cv.links, i, "link")], "wide")),
+    withIcon("li", "link", add(cv.links, "link", () => ({ label: "", url: "" }), "label"), "wide"),
+    withIcon("li", "address", F(cv, "address", "Address"), "wide")
+  ];
+}
+const pick = names => names.filter(n => !isHidden(n)).map(n => (drawEdit ? E : S)[n]());
 
 function photoBox(){
   const b = el("button", "pick" + (photo ? "" : " empty"));
@@ -473,18 +662,21 @@ function photoBox(){
 }
 
 function render(){
-  build($("sheet"), theme);
-  document.title = txt(cv.name) + (tech() ? " IT CV" : " CV");
+  build($("sheet"), theme, editing);
+  $("edit").textContent = editing ? "Done editing" : "Edit";
+  $("edit").setAttribute("aria-pressed", editing);
+  document.title = (txt(cv.name) || "My") + (tech() ? " IT CV" : " CV");
   $("themeName").textContent = THEMES[theme].name;
 }
 /* Draws the CV into a page element using the given theme */
-function build(sheet, id){
+function build(sheet, id, edit = false){
   const keep = theme;
-  theme = id; choose();
+  theme = id; drawEdit = edit; choose();
+  sheet.toggleAttribute("data-editing", edit);
   sheet.dataset.theme = id;
   sheet.dataset.layout = tech() ? "tech" : "classic";
   const phones = phoneLinks(list(cv.phones));
-  const contact = [
+  const contact = edit ? editContact() : [
     phones.length && withIcon("li", "phone", phones),
     txt(cv.email) && withIcon("li", "email", mailLink(cv.email)),
     ...list(cv.links).filter(l => txt(l.label) || safeUrl(l.url)).map(l =>
@@ -492,7 +684,8 @@ function build(sheet, id){
     txt(cv.address) && withIcon("li", "address", txt(cv.address), "wide")
   ].filter(Boolean);
   const head = el("header", "head",
-    el("div", "who", el("h1", "", txt(cv.name)), txt(cv.title) && el("div", "title", txt(cv.title)), el("ul", "contact", contact)),
+    el("div", "who", el("h1", "", edit ? F(cv, "name", "Your name") : txt(cv.name)),
+      edit ? el("div", "title", F(cv, "title", "Job title")) : txt(cv.title) && el("div", "title", txt(cv.title)), el("ul", "contact", contact)),
     photoBox());
   const body = tech()
     ? el("div", "body", pick(["summary", "skills"]), el("div", "cols",
@@ -502,15 +695,17 @@ function build(sheet, id){
         el("div", "", pick(["summary", "experience", "certifications", "education", "skills", "activities", "declaration"])),
         el("div", "", pick(["personal", "languages", "qualities", "references"])));
   sheet.replaceChildren(head, body);
-  theme = keep; choose();
+  theme = keep; drawEdit = false; choose();
 }
 
 /* ================= ACTIONS ================= */
 let toastTimer;
-function toast(msg){
-  $("toast").textContent = msg; $("toast").hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 3500);
+function toast(msg, undo){
+  $("toast").replaceChildren(msg); $("toast").hidden = false;
+  if (undo) $("toast").append(btn("", "Undo", "Undo", () => { hideToast(); undo(); }));
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, undo ? 9000 : 3500);
 }
+function hideToast(){ $("toast").hidden = true; }
 function dropTarget(node, fn){
   node.addEventListener("dragover", e => { e.preventDefault(); node.classList.add("drag"); });
   node.addEventListener("dragleave", () => node.classList.remove("drag"));
@@ -536,7 +731,10 @@ async function loadJson(file){
   catch (e) { return showErr("This file is not valid JSON. Check for a missing comma, quote or bracket.\n" + e.message); }
   const problem = check(d);
   if (problem) return showErr(problem);
-  uploaded = d;
+  if (dirty && !confirm("Replace the CV on this page? Edits you have not kept with Save JSON will be lost.")) return;
+  const { photo: pic, ...details } = d;
+  if (pic === "" || /^data:image\/(png|jpeg|webp);base64,[\w+\/=]+$/.test(typeof pic === "string" ? pic : " ")) photo = pic;
+  uploaded = details; editing = false; dirty = false;
   if (isTheme(d.theme)) theme = d.theme;
   save(); render(); $("dlg").close(); window.scrollTo(0, 0); toast("CV updated from " + file.name);
 }
@@ -545,6 +743,58 @@ function download(name, data){
   a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/* Edit button */
+let wasSample = false;
+$("edit").onclick = () => {
+  hideToast();
+  if (!editing) {
+    wasSample = !uploaded && !dirty;
+    own(); editing = true; render(); toast("Click any text to change it. Changes are kept as you type.");
+  } else {
+    editing = false;
+    uploaded = wasSample && !dirty ? null : tidy(uploaded);
+    save(); render();
+  }
+};
+/* Save JSON button: everything on the page, with the theme and photo */
+$("saveJson").onclick = () => {
+  const d = uploaded ? tidy(uploaded) : structuredClone(SAMPLE);
+  const file = txt(d.name).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  download((file || "my") + "-cv.json", { ...d, theme, photo });
+  dirty = false; save(); toast("Saved to your downloads. Use Upload JSON to open it again.");
+};
+/* Sections popup */
+const SECTIONS = [["summary","Profile"],["experience","Experience"],["projects","Projects","IT themes only"],["skills","Skills"],["certifications","Certificates"],
+  ["education","Education"],["languages","Languages"],["qualities","Qualities"],["activities","Extra-curricular activities"],["references","Referees"],
+  ["declaration","Declaration"],["personal","Personal details"]];
+function tick(text, on, fn, cls, note){
+  const i = el("input"); i.type = "checkbox"; i.checked = on;
+  i.onchange = () => {
+    if (!editing) own();
+    fn(i.checked); changed(); render(); showSections();
+  };
+  return el("label", cls, i, el("span", "", text, note ? el("small", "", " – " + note) : null));
+}
+function showSections(){
+  const at = [...$("secList").querySelectorAll("input")].indexOf(document.activeElement);
+  const src = uploaded || SAMPLE, hid = list(src.hidden);
+  const flip = key => on => { uploaded.hidden = uploaded.hidden.filter(k => k !== key); if (!on) uploaded.hidden.push(key); };
+  const rows = SECTIONS.map(([key, name, note]) => el("div", "sw", tick(name, !hid.includes(key), flip(key), "", note)));
+  if (!hid.includes("personal")) {
+    list(src.personal).forEach((p, i) => {
+      const it = tick("IT themes", !p.hidden && !p.hideInIT, on => uploaded.personal[i].hideInIT = !on, "it");
+      it.firstChild.disabled = !!p.hidden;
+      it.firstChild.setAttribute("aria-label", (txt(p.label) || "Detail") + " in IT themes");
+      rows.push(el("div", "sw sub", tick(txt(p.label) || "Detail", !p.hidden, on => uploaded.personal[i].hidden = !on), it));
+    });
+    rows.push(el("div", "sw sub", tick("Date of birth", !hid.includes("dateOfBirth"), flip("dateOfBirth"))));
+  }
+  $("secList").replaceChildren(...rows);
+  if (at >= 0) $("secList").querySelectorAll("input")[at].focus();
+}
+$("openSections").onclick = () => { showSections(); $("secDlg").showModal(); };
+$("closeSections").onclick = () => $("secDlg").close();
 
 let category = "All themes";
 function showThemes(){
@@ -572,7 +822,7 @@ $("closeThemes").onclick = () => $("themeDlg").close();
 $("openUpload").onclick = () => { showErr(""); $("dlg").showModal(); };
 $("closeDlg").onclick = () => $("dlg").close();
 /* a click outside a popup closes it */
-[$("dlg"), $("themeDlg")].forEach(d => d.onclick = e => {
+[$("dlg"), $("themeDlg"), $("secDlg")].forEach(d => d.onclick = e => {
   const r = d.getBoundingClientRect();
   if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
 });
@@ -585,6 +835,7 @@ $("photoFile").onchange = e => { const f = e.target.files[0]; e.target.value = "
 const MOBILE = $("mobileCss").media;
 window.addEventListener("beforeprint", () => {
   $("mobileCss").media = "not all";
+  if (editing) build($("sheet"), theme); /* print the finished look, not the edit boxes */
   const s = $("sheet"), hints = s.querySelectorAll(".hint");
   hints.forEach(h => h.hidden = true);
   s.style.cssText = "max-width:none;min-height:0";
@@ -597,11 +848,11 @@ window.addEventListener("beforeprint", () => {
   s.style.cssText = "zoom:" + fit;
   hints.forEach(h => h.hidden = false);
 });
-window.addEventListener("afterprint", () => { $("sheet").style.cssText = ""; $("mobileCss").media = MOBILE; });
+window.addEventListener("afterprint", () => { $("sheet").style.cssText = ""; $("mobileCss").media = MOBILE; if (editing) render(); });
 $("export").onclick = () => window.print();
 $("reset").onclick = () => {
-  if (!confirm("Go back to the sample CV? Your uploaded details and photo will be removed from this page.")) return;
-  uploaded = null; photo = ""; theme = "normal"; save(); render();
+  if (!confirm("Go back to the sample CV? Your details, edits and photo will be removed from this page.")) return;
+  hideToast(); editing = false; dirty = false; uploaded = null; photo = ""; theme = "normal"; save(); render();
 };
 render();
 </script>
