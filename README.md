@@ -19,26 +19,6 @@ Fill in your details, pick a theme, and download a PDF or Word file. Everything 
 - **Works on any screen:** desktop, tablet and phone.
 - **Private by design:** no accounts, no cookies, no network requests. Your work is kept only in your browser.
 
-## Screenshots
-
-| Theme chooser | IT job theme |
-|---|---|
-| ![Theme chooser with live previews](docs/screenshots/03-theme-chooser.png) | ![IT job theme with skills first](docs/screenshots/02-it-theme.png) |
-
-| Colour and font | Edit mode |
-|---|---|
-| ![Sidebar theme with a custom colour and font](docs/screenshots/05-colour-and-font.png) | ![Click any text to edit it](docs/screenshots/06-edit-mode.png) |
-
-| Sections panel | Cover letter |
-|---|---|
-| ![Drag or use arrows to reorder sections](docs/screenshots/04-sections-panel.png) | ![Cover letter that matches the CV](docs/screenshots/07-cover-letter.png) |
-
-| On a phone | Panel on a phone |
-|---|---|
-| <img src="docs/screenshots/08-mobile.png" alt="CV on a phone" width="300"> | <img src="docs/screenshots/09-mobile-sections.png" alt="Sections panel on a phone" width="300"> |
-
-> The screenshots use made-up sample data.
-
 ## Quick start
 
 There is nothing to install or build.
@@ -70,6 +50,17 @@ You can also publish it for free with GitHub Pages (Settings, then Pages, then d
 | Simple IT | IT jobs | Plain black and white |
 
 The **IT jobs** themes also show technologies used in each job and a Projects section, and they leave out ID number, gender, civil status and vaccination.
+
+## Screenshots
+
+| Theme chooser | IT job theme |
+|---|---|
+| ![Theme chooser with live previews](docs/screenshots/03-theme-chooser.png) | ![IT job theme with skills first](docs/screenshots/02-it-theme.png) |
+
+| Colour and font | Edit mode |
+|---|---|
+| ![Sidebar theme with a custom colour and font](docs/screenshots/05-colour-and-font.png) | ![Click any text to edit it](docs/screenshots/06-edit-mode.png) |
+> The screenshots use made-up sample data.
 
 ## The JSON file
 
